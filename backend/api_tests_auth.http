@@ -1,0 +1,47 @@
+### Register a new tourist account
+POST http://localhost:8000/api/auth/register/
+Content-Type: application/json
+
+{
+  "username": "tourist1",
+  "email": "tourist1@example.com",
+  "password": "StrongPass123!",
+  "password2": "StrongPass123!",
+  "first_name": "John",
+  "last_name": "Doe"
+}
+
+### Login with valid credentials
+POST http://localhost:8000/api/auth/login/
+Content-Type: application/json
+
+{
+  "username": "tourist1",
+  "password": "StrongPass123!"
+}
+
+### Refresh access token
+POST http://localhost:8000/api/auth/refresh/
+Content-Type: application/json
+
+{
+  "refresh": "PASTE_REFRESH_TOKEN_HERE"
+}
+
+### Get current user info (requires access token)
+GET http://localhost:8000/api/auth/me/
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+### Test /me/ without token (should return 401)
+GET http://localhost:8000/api/auth/me/
+
+### Test register with mismatched passwords (should return 400)
+POST http://localhost:8000/api/auth/register/
+Content-Type: application/json
+
+{
+  "username": "tourist2",
+  "email": "tourist2@example.com",
+  "password": "StrongPass123!",
+  "password2": "WrongPass456!"
+}

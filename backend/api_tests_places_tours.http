@@ -1,0 +1,235 @@
+### ============================================
+### PHASE 3: Authentication Tests
+### ============================================
+
+### Register a new tourist account
+POST http://localhost:8000/api/auth/register/
+Content-Type: application/json
+
+{
+  "username": "tourist1",
+  "email": "tourist1@example.com",
+  "password": "StrongPass123!",
+  "password2": "StrongPass123!",
+  "first_name": "John",
+  "last_name": "Doe"
+}
+
+### Login with valid credentials
+POST http://localhost:8000/api/auth/login/
+Content-Type: application/json
+
+{
+  "username": "tourist1",
+  "password": "StrongPass123!"
+}
+
+### Refresh access token
+POST http://localhost:8000/api/auth/refresh/
+Content-Type: application/json
+
+{
+  "refresh": "PASTE_REFRESH_TOKEN_HERE"
+}
+
+### Get current user info (requires access token)
+GET http://localhost:8000/api/auth/me/
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+### ============================================
+### PHASE 4: Places, Tours & Addons Tests
+### ============================================
+
+### --- PLACES ---
+
+### List all places (public - no auth needed)
+GET http://localhost:8000/api/places/
+
+### Get place detail (public)
+GET http://localhost:8000/api/places/1/
+
+### Create a place (requires admin token)
+POST http://localhost:8000/api/places/
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_ACCESS_TOKEN_HERE
+
+{
+  "name": "Stone Town",
+  "description": "Historic heart of Zanzibar City, a UNESCO World Heritage site.",
+  "location": "Zanzibar City, Tanzania",
+  "is_active": true
+}
+
+### Update a place (requires admin token)
+PUT http://localhost:8000/api/places/1/
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_ACCESS_TOKEN_HERE
+
+{
+  "name": "Stone Town (Updated)",
+  "description": "Historic heart of Zanzibar City.",
+  "location": "Zanzibar City, Tanzania",
+  "is_active": true
+}
+
+### Delete a place (requires admin token)
+DELETE http://localhost:8000/api/places/1/
+Authorization: Bearer PASTE_ADMIN_ACCESS_TOKEN_HERE
+
+### --- TOURS ---
+
+### List all tours (public - no auth needed)
+GET http://localhost:8000/api/tours/
+
+### Filter tours by place
+GET http://localhost:8000/api/tours/?place=1
+
+### Get tour detail with nested Place & Addons (public)
+GET http://localhost:8000/api/tours/1/
+
+### Create a tour (requires admin token)
+POST http://localhost:8000/api/tours/
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_ACCESS_TOKEN_HERE
+
+{
+  "place": 1,
+  "title": "Sunset Dhow Cruise",
+  "description": "Sail along the Zanzibar coast on a traditional dhow at sunset.",
+  "price": "75.00",
+  "duration_hours": 3,
+  "max_participants": 12,
+  "status": "active"
+}
+
+### Update a tour (requires admin token)
+PUT http://localhost:8000/api/tours/1/
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_ACCESS_TOKEN_HERE
+
+{
+  "place": 1,
+  "title": "Sunset Dhow Cruise (Premium)",
+  "description": "Premium sunset cruise with dinner included.",
+  "price": "120.00",
+  "duration_hours": 4,
+  "max_participants": 10,
+  "status": "active"
+}
+
+### Delete a tour (requires admin token)
+DELETE http://localhost:8000/api/tours/1/
+Authorization: Bearer PASTE_ADMIN_ACCESS_TOKEN_HERE
+
+### --- TOUR ADDONS ---
+
+### List addons for a tour (public)
+GET http://localhost:8000/api/tours/1/addons/
+
+### Create an addon for a tour (requires admin token)
+POST http://localhost:8000/api/tours/1/addons/
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_ACCESS_TOKEN_HERE
+
+{
+  "name": "Snorkeling Gear",
+  "description": "Full snorkeling equipment including mask, fins, and vest.",
+  "price": "25.00"
+}
+
+### Update an addon (requires admin token)
+PUT http://localhost:8000/api/tours/1/addons/1/
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_ACCESS_TOKEN_HERE
+
+{
+  "name": "Premium Snorkeling Gear",
+  "description": "High-quality snorkeling equipment.",
+  "price": "35.00"
+}
+
+### Delete an addon (requires admin token)
+DELETE http://localhost:8000/api/tours/1/addons/1/
+Authorization: Bearer PASTE_ADMIN_ACCESS_TOKEN_HERE
+
+### ============================================
+### PHASE 5: Bookings Tests
+### ============================================
+
+### --- TOURIST BOOKING ---
+
+### Create a booking (requires tourist token)
+POST http://localhost:8000/api/bookings/create/
+Content-Type: application/json
+Authorization: Bearer PASTE_TOURIST_ACCESS_TOKEN_HERE
+
+{
+  "tour_id": 1,
+  "booking_date": "2026-03-15",
+  "num_participants": 2,
+  "pickup_time": "09:00",
+  "addon_ids": [1]
+}
+
+### View my bookings (tourist only)
+GET http://localhost:8000/api/bookings/my/
+Authorization: Bearer PASTE_TOURIST_ACCESS_TOKEN_HERE
+
+### --- ADMIN BOOKING MANAGEMENT ---
+
+### View all bookings (admin only)
+GET http://localhost:8000/api/bookings/
+Authorization: Bearer PASTE_ADMIN_ACCESS_TOKEN_HERE
+
+### Filter bookings by status (admin only)
+GET http://localhost:8000/api/bookings/?status=pending
+Authorization: Bearer PASTE_ADMIN_ACCESS_TOKEN_HERE
+
+### Update booking status (admin only)
+PATCH http://localhost:8000/api/bookings/1/status/
+Content-Type: application/json
+Authorization: Bearer PASTE_ADMIN_ACCESS_TOKEN_HERE
+
+{
+  "status": "confirmed"
+}
+
+### --- VALIDATION TESTS ---
+
+### Create booking with past date (should fail)
+POST http://localhost:8000/api/bookings/create/
+Content-Type: application/json
+Authorization: Bearer PASTE_TOURIST_ACCESS_TOKEN_HERE
+
+{
+  "tour_id": 1,
+  "booking_date": "2020-01-01",
+  "num_participants": 1
+}
+
+### Create booking exceeding max participants (should fail)
+POST http://localhost:8000/api/bookings/create/
+Content-Type: application/json
+Authorization: Bearer PASTE_TOURIST_ACCESS_TOKEN_HERE
+
+{
+  "tour_id": 1,
+  "booking_date": "2026-03-15",
+  "num_participants": 100
+}
+
+### --- PERMISSION TESTS ---
+
+### Tourist trying to view admin bookings (should return 403)
+GET http://localhost:8000/api/bookings/
+Authorization: Bearer PASTE_TOURIST_ACCESS_TOKEN_HERE
+
+### Unauthenticated booking attempt (should return 401)
+POST http://localhost:8000/api/bookings/create/
+Content-Type: application/json
+
+{
+  "tour_id": 1,
+  "booking_date": "2026-03-15",
+  "num_participants": 1
+}
